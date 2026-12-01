@@ -55,28 +55,54 @@ Fix critical findings first, then errors, then warnings. For each:
 
 Then report the `EDITIONS-NEEDED` result if present: list which components need which edition (`references/edition-matrix.md`) and ask the user which editions they selected when they generated their key(s). Never ask for the key itself.
 
-## Step 3 — Ask the user to re-test
+## Step 3 — Re-test the original symptom
 
-A clean scan is not proof. Ask the user to repeat the exact action that showed the problem (open the page in a fresh browser session, download the PDF again, start the app, run the CI job) and tell you what they see.
+A clean scan is not proof. Only the original symptom disappearing is proof.
+
+1. **Re-test it yourself first.** Repeat the Step 0 capture (run the app, reload the page in a fresh headless session, trigger the export if you can) and compare the new banner text with the one you quoted. Report "the banner is gone" or "it now says '<text>'".
+2. **Ask the user to re-test only what you cannot observe:** a download or watermark you cannot trigger, a CI job, a desktop popup you cannot see, or a change only the user can make (such as a new key). Give the instruction as a plain message ("Replace the key, reload `/grid` in a fresh browser session, then tell me what you see") and end your turn. Do not open a blocking question form, and do not ask about a result that has not happened yet.
+3. **If the banner points to the key, do not tell the user to replace it yet.** Run the Step 4 key check first, so any key advice rests on a confirmed result. Banner wording about an edition is "from the banner, not yet confirmed", because the CLI check does not test editions.
+4. Report a stored key found in source (`SEC-KEY-IN-SOURCE`) as one separate short note after the main result.
 
 ## Step 4 — If it still fails, check the key with Syncfusion's own validator
 
-Only now suspect the key itself (wrong version, wrong edition, expired). Do not read or ask for the key. Give the user the official check, which reads the key from the `SYNCFUSION_LICENSE` environment variable and prints only the result:
+Only now suspect the key itself (wrong version, wrong edition, expired). Never read, print or ask for the key in the chat.
+
+**Web (npm projects) — you run the check, the user only pastes the key into a file:**
+
+1. Find the installed Syncfusion version yourself (from `node_modules` or the scanner). Do not ask the user about versions, and do not explain key versions to them.
+2. Work in the project root (the folder that contains `node_modules`). If a `syncfusion-license.txt` already exists there, stop and ask before touching it (the CLI reads that file before the environment variable). Otherwise add `syncfusion-license.txt` to `.gitignore` and create the file empty.
+3. Ask: "Please paste the license key your project uses into `<full path>/syncfusion-license.txt` and save it. Reply **yes** when done, or **no** if you would rather not." Do not open, print or quote the file.
+4. If the answer is yes, check only that the file is not empty, then run `npx syncfusion-license activate` and read only its output. Tell the user it also updates `ej2-base` inside `node_modules`, and that a reinstall resets that.
+5. Delete `syncfusion-license.txt` and confirm it is gone.
+6. Report the confirmed result in plain words. Quote the CLI line, then explain it, using the exact versions you found:
+
+| CLI output | Report to the user |
+|---|---|
+| `The key entered is for NN.*.* version, please enter the key for V.*.* version.` | Confirmed: your key is for version NN, but this project uses V. Generate a key for V in your Syncfusion account. |
+| `The key entered is for the X platform…` / `…X NN.*.* platform…` | Confirmed: this is an old platform-specific key. Generate the current edition key for your installed version. |
+| `The included Syncfusion license key has expired.` | Confirmed: the key has expired. Renew it or generate a new one. |
+| `(Error) License key is not valid.` | The key text is incomplete or copied wrongly. Copy it again from your account. |
+| `Please add the syncfusion-license.txt file…` | The file was empty or in the wrong folder. Fix it and run again. |
+| `(INFO) Syncfusion License imported successfully.` | The key is valid for this version and not expired. This does not check editions, and a key passed to `registerLicense` in your code takes priority over this one, so keep looking at duplicate `ej2-base`, the key in code, the editions and registration timing. |
+
+If the user answers no, skip this check and go to Step 5.
+
+**.NET and Windows — the official validators, which read `SYNCFUSION_LICENSE` and print only the result:**
 
 - **.NET projects**: `scripts/validate-key-templates/dotnet` — `dotnet run -p:SyncfusionVersion=<installed version> -- <platforms>` using `keyCheck.dotnet.platforms` from the scanner's JSON (`UIComponent`, `PDFViewer`… on v34.1.29+; names differ for older versions, see `references/edition-matrix.md`).
 - **Windows / CI agents**: `scripts/validate-key-templates/windows/Validate-Key.ps1`, which wraps Syncfusion's `LicenseKeyValidatorConsole.exe` (the user downloads it from Syncfusion).
-- **Web**: with `SYNCFUSION_LICENSE` set in their terminal, `npx syncfusion-license activate` reports a wrong version or invalid key.
 
 Ask the user to share the result lines. A "not valid" result for a platform means they need a key for that version and edition.
 
 ## Step 5 — Hand over to support
 
-If one full pass (scan → fix → re-test → key check) does not solve it, stop retrying. Give the user the scanner's key-free support bundle (printed at the end, or `supportBundle` in JSON), add the validator result and the editions they selected, and direct them to https://support.syncfusion.com/. Do not suggest generating another key.
+If one full pass (capture → scan → fix → re-test → key check) does not solve it, stop retrying. Give the user the scanner's key-free support bundle (printed at the end, or `supportBundle` in JSON), add the validator result and the editions they selected, and direct them to https://support.syncfusion.com/. Do not suggest generating another key.
 
 ## Rules
 
-- Never ask for, guess, print, log, store or commit a license key, and never hide or suppress a licensing banner or watermark.
+- Never ask for, guess, print, log, store or commit a license key, and never hide or suppress a licensing banner or watermark. The only way a key reaches you is the user pasting it into `syncfusion-license.txt` in Step 4; never open or quote that file, and delete it after the check.
 - No fix suggestions until the exact banner text is known (Step 0). The only exception is the labelled fallback in Step 0 item 5.
-- Never suggest regenerating or re-registering a key before Steps 1–3.
-- Never say the problem is fixed until the user has re-tested.
+- Never suggest regenerating or re-registering a key before Steps 1–3 and the Step 4 key check have confirmed the key is the problem (or the user declined the check).
+- Never say the problem is fixed until the original symptom has been re-tested, by you where you can observe it and by the user where you cannot.
 - Flutter 18.3+ and `Syncfusion.Maui.Toolkit` need no key — do not add one.
