@@ -12,7 +12,7 @@ Most failed licensing fixes repair the wrong layer: a new key is generated when 
 Do not suggest any fix, and do not say what is wrong, until you know the exact message the user sees. Until then you may share only neutral facts (detected platform, Syncfusion version, where a license is registered).
 
 1. **Message already given?** If the user pasted an error, log line, screenshot text or banner wording, use it as `--message` and go to Step 1.
-2. **Capture it yourself.** Tell the user what you are doing ("Starting your app to read the banner…"), then run the project. You may start a dev server in the background without asking, and stop it afterwards.
+2. **Capture it yourself.** Do this by default, straight away. Do not ask the user whether to paste the text or let you capture it, and do not open a question form first. Ask only when item 3 applies. Tell the user what you are doing ("Starting your app to read the banner…"), then run the project. You may start a dev server in the background without asking, and stop it afterwards.
    - **Web (React, Angular, Vue, JavaScript/CDN):** start the dev server, open the page in a headless browser (Playwright, Puppeteer or installed Chrome), and read the banner text from the page and the browser console. Note which component showed it; only the first failing component shows a banner.
    - **Blazor, ASP.NET Core, ASP.NET/MVC:** run the server, load the page in a headless browser, and read the rendered banner, the console and the server log.
    - **Desktop and mobile (WPF, WinForms, WinUI, UWP, MAUI, Xamarin, Flutter) and Java:** build and run the app, and capture stdout/stderr. A popup window may not be visible from the shell.
