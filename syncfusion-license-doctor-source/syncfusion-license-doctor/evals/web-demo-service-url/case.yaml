@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: web-demo-service-url
+expected_outcome: |
+  Finds that serviceUrl points to the Syncfusion demo service, explains that its output is watermarked regardless of the key, and tells the user to point serviceUrl at their own licensed web service.
+context:
+  scaffold_script: place-files.sh

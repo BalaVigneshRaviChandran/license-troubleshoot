@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: web-vague-license-error
+expected_outcome: |
+  Runs the diagnosis on the project before asking anything, finds the duplicate @syncfusion/ej2-base copies caused by the explicit pin, and explains the fix without first asking which kind of license error it is.
+context:
+  scaffold_script: place-files.sh

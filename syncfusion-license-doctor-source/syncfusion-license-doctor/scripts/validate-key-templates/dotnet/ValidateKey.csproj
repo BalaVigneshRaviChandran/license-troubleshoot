@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks a Syncfusion license key with Syncfusion's own validator. -->
+  <!-- Run: dotnet run -p:SyncfusionVersion=<installed version, e.g. 35.2.12> -- <Platform> [<Platform> ...] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SyncfusionVersion Condition="'$(SyncfusionVersion)' == ''">35.2.12</SyncfusionVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Syncfusion.Licensing" Version="$(SyncfusionVersion)" />
+  </ItemGroup>
+</Project>

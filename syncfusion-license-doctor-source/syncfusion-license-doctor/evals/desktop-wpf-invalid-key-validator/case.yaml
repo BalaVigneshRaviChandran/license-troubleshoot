@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: desktop-wpf-invalid-key-validator
+expected_outcome: |
+  Runs the scanner, finds no project cause, and gives the user the official ValidateLicense check (template or snippet) that reads the key from SYNCFUSION_LICENSE and checks the UIComponent platform for version 35.2.12, asking the user to share only the result; does not suggest regenerating again and does not ask for the key.
+context:
+  scaffold_script: place-files.sh

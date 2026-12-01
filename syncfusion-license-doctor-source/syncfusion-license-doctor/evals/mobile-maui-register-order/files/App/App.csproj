@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><UseMaui>true</UseMaui></PropertyGroup><ItemGroup><PackageReference Include="Syncfusion.Maui.PdfViewer" Version="35.2.12" /></ItemGroup></Project>

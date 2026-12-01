@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: web-pdf-download-watermark-duplicate-base
+expected_outcome: |
+  Identifies that two copies of @syncfusion/ej2-base are installed because of the explicit ej2-base pin, so the PDF library never receives the key. Recommends removing the pin, aligning versions, clean reinstall and re-running activation, and does not ask for a new key or for the key value.
+context:
+  scaffold_script: place-files.sh

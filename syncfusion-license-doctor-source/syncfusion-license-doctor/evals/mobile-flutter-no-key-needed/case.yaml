@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mobile-flutter-no-key-needed
+expected_outcome: |
+  Explains that Syncfusion Flutter 18.3 and later needs no license key registration and recommends removing the call and key from the app.
+context:
+  scaffold_script: place-files.sh

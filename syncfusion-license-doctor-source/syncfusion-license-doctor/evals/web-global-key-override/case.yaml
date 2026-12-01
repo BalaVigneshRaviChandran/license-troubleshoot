@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: web-global-key-override
+expected_outcome: |
+  Finds that index.html sets window.syncfusionLicenseKey, explains that it overrides the key passed to registerLicense, and removes it.
+context:
+  scaffold_script: place-files.sh

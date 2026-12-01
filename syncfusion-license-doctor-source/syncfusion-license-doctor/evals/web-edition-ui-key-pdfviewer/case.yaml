@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: web-edition-ui-key-pdfviewer
+expected_outcome: |
+  Runs the scanner with the message, explains that the UI Edition key does not cover the PDF Viewer, says a PDF Viewer SDK key is also needed and that both keys are registered together joined with ";" in JavaScript, without asking for the key value.
+context:
+  scaffold_script: place-files.sh

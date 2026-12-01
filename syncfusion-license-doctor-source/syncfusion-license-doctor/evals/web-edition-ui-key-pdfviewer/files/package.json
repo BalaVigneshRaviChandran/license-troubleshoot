@@ -1,0 +1,8 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "dependencies": {
+    "@syncfusion/ej2-react-grids": "~35.2.12",
+    "@syncfusion/ej2-react-pdfviewer": "~35.2.14"
+  }
+}

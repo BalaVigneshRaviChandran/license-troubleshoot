@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF></PropertyGroup><ItemGroup><PackageReference Include="Syncfusion.SfGrid.WPF" Version="35.2.12" /><PackageReference Include="Syncfusion.Licensing" Version="35.2.12" /></ItemGroup></Project>

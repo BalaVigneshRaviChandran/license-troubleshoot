@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "dependencies": {
+    "@syncfusion/ej2-react-pdfviewer": "~35.2.14"
+  }
+}
