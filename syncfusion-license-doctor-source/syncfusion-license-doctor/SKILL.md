@@ -11,16 +11,26 @@ Most failed licensing fixes repair the wrong layer: a new key is generated when 
 
 Do not suggest any fix, and do not say what is wrong, until you know the exact message the user sees. Until then you may share only neutral facts (detected platform, Syncfusion version, where a license is registered).
 
+**Order is mandatory: try to capture the message yourself first. Ask the user only after a real capture attempt has failed.** Never ask the user for the message as your first reply unless they have told you not to run the project. If they have said so, respect that and ask for the text instead.
+
 1. **Message already given?** If the user pasted an error, log line, screenshot text or banner wording, use it as `--message` and go to Step 1.
-2. **Capture it yourself.** Do this by default, straight away. Do not ask the user whether to paste the text or let you capture it, and do not open a question form first. Ask only when item 3 applies. Tell the user what you are doing ("Starting your app to read the banner…"), then run the project. You may start a dev server in the background without asking, and stop it afterwards.
-   - **Web (React, Angular, Vue, JavaScript/CDN):** start the dev server, open the page in a headless browser (Playwright, Puppeteer or installed Chrome), and read the banner text from the page and the browser console. Note which component showed it; only the first failing component shows a banner.
+2. **Capture it yourself.** Tell the user what you are doing ("Starting your app to read the banner…"), then run the project. You may start a dev server in the background without asking, and stop it afterwards.
+   - **Web (React, Angular, Vue, JavaScript/CDN):** first map where Syncfusion is used, then run those pages.
+     1. Search the source for imports from `@syncfusion/*` (and CDN script tags). List each file and the component it uses.
+     2. Read the router (`<Route>`, `createBrowserRouter`, Angular routes, Vue router, page files) and map each component file to the URL that renders it. Include lazy-loaded and nested routes.
+     3. Start the dev server. If one is already running (for example Vite reports "Found another Vite dev process"), reuse its port.
+     4. Open **every mapped URL** in a fresh headless session (Playwright, Puppeteer or installed Chrome), not just `/`. Wait until the component has rendered, then read the banner text, the DOM and the browser console. Note which component showed it; only the first failing component shows a banner.
+     - Detect the banner by its DOM element (a class containing `license`, such as `sf-license-validation-banner`) and read its text, instead of searching the page for keywords.
+     - Read the whole rendered banner text, not just the first characters of the page.
+     5. A page with no Syncfusion component proves nothing. Report "no banner" only for pages that render a component, and list those pages in your message.
+     6. Components that fail only on an action (PDF Viewer save/print, Spreadsheet save) need that action triggered, or say it was not tested.
    - **Blazor, ASP.NET Core, ASP.NET/MVC:** run the server, load the page in a headless browser, and read the rendered banner, the console and the server log.
    - **Desktop and mobile (WPF, WinForms, WinUI, UWP, MAUI, Xamarin, Flutter) and Java:** build and run the app, and capture stdout/stderr. A popup window may not be visible from the shell.
    - **File watermark (PDF, Excel):** if the export or download can be triggered by a script, trigger it and extract the text from the file.
    - **CI-only or after-upgrade problems:** these usually cannot be reproduced locally; go to item 3.
    - Never print or log the license key while doing this.
-3. **If you could not capture it, ask once, clearly.** Say what you tried and why it did not show the banner. Then ask for the exact wording (pasted text or a screenshot) and where it appears: a startup popup, a browser banner, or inside a downloaded or exported file. Add a short tip on where to look (top or bottom of the page, the browser console, the first page of the PDF, the CI log line). Do not paraphrase, guess or move on without it.
-4. **Quote it back.** Write "I saw: '<exact text>'", then pass it to the scanner as `--message` with `--symptom popup|banner|file-watermark|ci-only|after-upgrade`.
+3. **Only if your capture attempt failed, ask once, clearly.** You must have actually tried item 2 first (started the app and read the page or console, or explain why it cannot run here). Say what you tried and why it did not show the banner. Then ask for the exact wording (pasted text or a screenshot) and where it appears: a startup popup, a browser banner, or inside a downloaded or exported file. Add a short tip on where to look (top or bottom of the page, the browser console, the first page of the PDF, the CI log line). Do not paraphrase, guess or move on without it.
+4. **Quote it back.** Write "I saw: '<exact text>'", look the text up in `references/messages.md` before doing anything else, then pass it to the scanner as `--message` with `--symptom popup|banner|file-watermark|ci-only|after-upgrade`.
 5. **If the user cannot provide the text,** say the diagnosis is unconfirmed. You may then show the scanner findings, each labelled "found in your code, not confirmed as the cause of your message". Still do not suggest regenerating a key.
 
 ## Step 1 — Run the scanner
@@ -59,10 +69,10 @@ Then report the `EDITIONS-NEEDED` result if present: list which components need 
 
 A clean scan is not proof. Only the original symptom disappearing is proof.
 
-1. **Re-test it yourself first.** Repeat the Step 0 capture (run the app, reload the page in a fresh headless session, trigger the export if you can) and compare the new banner text with the one you quoted. Report "the banner is gone" or "it now says '<text>'".
+1. **Re-test it yourself first.** Repeat the Step 0 capture on the same mapped set of pages (run the app, reload the page in a fresh headless session, trigger the export if you can) and compare the new banner text with the one you quoted. Report "the banner is gone" or "it now says '<text>'".
 2. **Ask the user to re-test only what you cannot observe:** a download or watermark you cannot trigger, a CI job, a desktop popup you cannot see, or a change only the user can make (such as a new key). Give the instruction as a plain message ("Replace the key, reload `/grid` in a fresh browser session, then tell me what you see") and end your turn. Do not open a blocking question form, and do not ask about a result that has not happened yet.
 3. **If the banner points to the key, do not tell the user to replace it yet.** Run the Step 4 key check first, so any key advice rests on a confirmed result. Banner wording about an edition is "from the banner, not yet confirmed", because the CLI check does not test editions.
-4. Report a stored key found in source (`SEC-KEY-IN-SOURCE`) as one separate short note after the main result.
+4. Report a stored key found in source (`SEC-KEY-IN-SOURCE`) as one separate short note after the main result. The scanner skips this finding when `.gitignore` already lists `syncfusion-license.txt`. Never tell the user to add that entry again, and never add a duplicate line.
 
 ## Step 4 — If it still fails, check the key with Syncfusion's own validator
 
@@ -71,10 +81,13 @@ Only now suspect the key itself (wrong version, wrong edition, expired). Never r
 **Web (npm projects) — you run the check, the user only pastes the key into a file:**
 
 1. Find the installed Syncfusion version yourself (from `node_modules` or the scanner). Do not ask the user about versions, and do not explain key versions to them.
-2. Work in the project root (the folder that contains `node_modules`). If a `syncfusion-license.txt` already exists there, stop and ask before touching it (the CLI reads that file before the environment variable). Otherwise add `syncfusion-license.txt` to `.gitignore` and create the file empty.
-3. Ask: "Please paste the license key your project uses into `<full path>/syncfusion-license.txt` and save it. Reply **yes** when done, or **no** if you would rather not." Do not open, print or quote the file.
-4. If the answer is yes, check only that the file is not empty, then run `npx syncfusion-license activate` and read only its output. Tell the user it also updates `ej2-base` inside `node_modules`, and that a reinstall resets that.
-5. Delete `syncfusion-license.txt` and confirm it is gone.
+2. Always validate from a temporary folder, never from the project root, so the project is not changed. Create an empty folder named `.sf-license-check` **inside the project root**, so the user can open the file in their editor. It must not contain `node_modules`. Before asking for the key, confirm `syncfusion-license.txt` is covered by `.gitignore` (add the line only if it is missing), and give the user the project-relative path `.sf-license-check/syncfusion-license.txt`.
+   - If the project has a `syncfusion-license.txt`, copy it into the temporary folder. Never move, edit or delete the original, and do not ask before copying.
+   - If the key is in the `SYNCFUSION_LICENSE` environment variable, leave the temporary folder empty; the CLI reads the variable.
+   - Otherwise create an empty `syncfusion-license.txt` in the temporary folder and ask: "Please paste the license key your project uses into `<full temp path>/syncfusion-license.txt` and save it. Reply **yes** when done, or **no** if you would rather not." Do not open, print or quote the file.
+3. When a file is used, check only that it is not empty.
+4. Run the project's own CLI from inside the temporary folder and read only its output: `node <project>/node_modules/@syncfusion/ej2-base/bin/syncfusion-license.js activate`. The CLI uses `./syncfusion-license.txt` first, then `SYNCFUSION_LICENSE`, then a path argument, so always run it from the temporary folder instead of passing a path. It writes to `./node_modules/...` relative to the working folder, so the project's `node_modules` is not modified.
+5. Delete the `.sf-license-check` folder and confirm it is gone. The project's own `syncfusion-license.txt` is never deleted.
 6. Report the confirmed result in plain words. Quote the CLI line, then explain it, using the exact versions you found:
 
 | CLI output | Report to the user |
@@ -101,7 +114,8 @@ If one full pass (capture → scan → fix → re-test → key check) does not s
 
 ## Rules
 
-- Never ask for, guess, print, log, store or commit a license key, and never hide or suppress a licensing banner or watermark. The only way a key reaches you is the user pasting it into `syncfusion-license.txt` in Step 4; never open or quote that file, and delete it after the check.
+- Never ask for, guess, print, log, store or commit a license key, and never hide or suppress a licensing banner or watermark. The only way a key reaches you is a file in the Step 4 temporary folder (copied from the project or pasted by the user); never open or quote it, and delete the temporary folder after the check. Never delete the project's own `syncfusion-license.txt`.
+- Never conclude "cannot reproduce" from a page that has no Syncfusion component. Map components to routes and run those pages first.
 - No fix suggestions until the exact banner text is known (Step 0). The only exception is the labelled fallback in Step 0 item 5.
 - Never suggest regenerating or re-registering a key before Steps 1–3 and the Step 4 key check have confirmed the key is the problem (or the user declined the check).
 - Never say the problem is fixed until the original symptom has been re-tested, by you where you can observe it and by the user where you cannot.

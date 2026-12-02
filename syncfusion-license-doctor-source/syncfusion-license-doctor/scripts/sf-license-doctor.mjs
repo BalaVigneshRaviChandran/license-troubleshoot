@@ -311,7 +311,8 @@ if (hasNpmSf && !reg.js.length && !serverDecided) {
   if (npxAutomated || hasTxt) { if (!npxAutomated) add('WEB-NPX-NOT-AUTOMATED', 'warning', 'client', 'The project relies on `npx syncfusion-license activate`, but no package.json script runs it', 'Activation patches files inside node_modules, so every fresh install (CI, Docker, new machine) undoes it. Run it in a postinstall or prebuild script with SYNCFUSION_LICENSE set.', 'EJ2 licensing: npx command'); }
   else add('WEB-NOT-REGISTERED', 'critical', 'client', 'No registerLicense call and no npx activation found', 'Call registerLicense at the top of the entry file, or set SYNCFUSION_LICENSE and run `npx syncfusion-license activate` after every install.', 'EJ2 registration docs');
 }
-if (hasTxt) add('SEC-KEY-IN-SOURCE', 'warning', 'security', 'syncfusion-license.txt is in the project folder', 'Make sure it is listed in .gitignore and never committed; prefer the SYNCFUSION_LICENSE environment variable in CI.', 'EJ2 licensing: npx command');
+const txtIgnored = hasTxt && files.filter(f => path.basename(f) === '.gitignore').some(f => read(f).split(/\r?\n/).some(l => /^\/?syncfusion-license\.txt\s*$/.test(l.trim())));
+if (hasTxt && !txtIgnored) add('SEC-KEY-IN-SOURCE', 'warning', 'security', 'syncfusion-license.txt is in the project folder', 'Make sure it is listed in .gitignore and never committed; prefer the SYNCFUSION_LICENSE environment variable in CI.', 'EJ2 licensing: npx command');
 const usesServerViewer = srcFiles.some(f => /serviceUrl\s*[:=]/i.test(read(f)) && /pdfviewer/i.test(read(f)));
 if (usesServerViewer && !findings.some(f => f.id === 'WEB-DEMO-SERVICE-URL') && !sfProjects.some(p => p.kind === 'aspnetcore' || p.kind === 'aspnet'))
   add('SERVER-NOT-IN-WORKSPACE', 'info', 'server', 'PDF Viewer runs in server-backed mode, but its web service project is not in this folder', 'Downloads and prints are licensed by that service. Run this tool where the service lives, or check its RegisterLicense call and Syncfusion version.', 'Triage: watermark in generated file');
@@ -369,7 +370,7 @@ const era = v => v ? (v >= 34 ? 'v34.1.29+ (UIComponent + SDK editions)' : v >= 
 const detection = { platforms, possibleSymptoms, symptom: symptom || 'unknown', symptomSource: symptomSource || 'not determined', needToAsk,
   syncfusionVersion: { npm: npmMajor, nuget: nugetMajor, keyEra: era(nugetMajor || npmMajor) }, message: messageMeaning || (message ? { kind: 'unrecognised' } : null) };
 const keyCheck = {
-  web: hasNpmSf && !serverDecided ? 'With SYNCFUSION_LICENSE set in the terminal (never pasted into chat), run `npx syncfusion-license activate` in the web project; it reports a wrong version or invalid key.' : null,
+  web: hasNpmSf && !serverDecided ? 'From an empty temporary folder (with a copy of syncfusion-license.txt, or SYNCFUSION_LICENSE set; never pasted into chat), run `node <project>/node_modules/@syncfusion/ej2-base/bin/syncfusion-license.js activate`; it reports a wrong version or invalid key without changing the project.' : null,
   dotnet: validatorPlatforms.size ? { platforms: [...validatorPlatforms], version: mostCommon(nugetVersions) || nugetMajor, run: `scripts/validate-key-templates/dotnet → dotnet run -p:SyncfusionVersion=${mostCommon(nugetVersions) || '<installed version>'} -- ${[...validatorPlatforms].join(' ')}` } : null,
   windows: validatorPlatforms.size ? 'scripts/validate-key-templates/windows/Validate-Key.ps1 (wraps Syncfusion LicenseKeyValidatorConsole.exe)' : null
 };

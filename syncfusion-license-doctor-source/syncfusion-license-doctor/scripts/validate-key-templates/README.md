@@ -8,7 +8,7 @@ only the result lines.
 |---|---|---|
 | Any .NET project (needs the .NET 8 SDK) | `dotnet/` → `dotnet run -p:SyncfusionVersion=<installed> -- <platforms>` | `keyCheck.dotnet.platforms` from `sf-license-doctor.mjs --json` |
 | Windows machines and CI agents | `windows/Validate-Key.ps1` (wraps `LicenseKeyValidatorConsole.exe`) | Same list |
-| Web (npm) | `npx syncfusion-license activate` with `SYNCFUSION_LICENSE` set | — (reports a wrong version or an invalid key) |
+| Web (npm) | the project's `syncfusion-license.js activate`, run from an empty temporary folder with a copy of `syncfusion-license.txt` (or `SYNCFUSION_LICENSE` set) | — (reports a wrong version or an invalid key) |
 
 Platform names depend on the version: v34.1.29+ use `UIComponent` plus SDK/file-format names; v31–v33 use UI platform
 names (WPF, Blazor…) plus PDF/Word/Excel/PowerPoint/PDFViewer/WordEditor/SpreadsheetEditor; v30 and earlier use platform
